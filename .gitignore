@@ -1,0 +1,26 @@
+# PHP
+/vendor/
+/composer.lock
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Database
+*.sql
+
+# PHPStorm caches
+.phpstorm.meta.php
+
+# XAMPP files
+*.pid
+
+# Ignore local config that may contain secrets
+config/config.php
