@@ -6,6 +6,8 @@ $users = $db->query('SELECT id, name, email, role, created_at FROM users ORDER B
 $reports = $db->query('SELECT r.*, u.name AS reporter FROM reports r JOIN users u ON r.user_id = u.id ORDER BY r.id DESC')->fetchAll();
 $rules = $db->query('SELECT * FROM rules ORDER BY id DESC')->fetchAll();
 $alerts = $db->query('SELECT * FROM alerts ORDER BY id DESC')->fetchAll();
+$hasAlertSource = column_exists($db, 'alerts', 'source');
+$hasAlertStatus = column_exists($db, 'alerts', 'status');
 
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -52,7 +54,7 @@ include __DIR__ . '/../includes/header.php';
                 <td><?= e($report['content']) ?></td>
                 <td><?= e($report['status']) ?></td>
                 <td>
-                    <form method="post" action="/php/public/actions/admin.php" style="display:flex; gap:8px;">
+                    <form method="post" action="<?= e(base_url('actions/admin.php')) ?>" style="display:flex; gap:8px;">
                         <input type="hidden" name="action" value="update_report">
                         <input type="hidden" name="report_id" value="<?= e((string)$report['id']) ?>">
                         <select name="status">
@@ -70,7 +72,7 @@ include __DIR__ . '/../includes/header.php';
 </div>
 <div class="card">
     <h3>Detection Rules</h3>
-    <form method="post" action="/php/public/actions/admin.php">
+    <form method="post" action="<?= e(base_url('actions/admin.php')) ?>">
         <input type="hidden" name="action" value="add_rule">
         <div class="form-group">
             <label>Pattern (keyword or phrase)</label>
@@ -81,6 +83,7 @@ include __DIR__ . '/../includes/header.php';
             <select name="severity">
                 <option value="suspicious">suspicious</option>
                 <option value="dangerous">dangerous</option>
+                <option value="safe">safe</option>
             </select>
         </div>
         <div class="form-group">
@@ -110,7 +113,7 @@ include __DIR__ . '/../includes/header.php';
 </div>
 <div class="card">
     <h3>Publish Alert</h3>
-    <form method="post" action="/php/public/actions/admin.php">
+    <form method="post" action="<?= e(base_url('actions/admin.php')) ?>">
         <input type="hidden" name="action" value="add_alert">
         <div class="form-group">
             <label>Title</label>
@@ -135,6 +138,13 @@ include __DIR__ . '/../includes/header.php';
             <tr>
                 <th>Title</th>
                 <th>Level</th>
+                <?php if ($hasAlertSource): ?>
+                    <th>Source</th>
+                <?php endif; ?>
+                <?php if ($hasAlertStatus): ?>
+                    <th>Status</th>
+                    <th>Update</th>
+                <?php endif; ?>
                 <th>Details</th>
             </tr>
         </thead>
@@ -143,7 +153,29 @@ include __DIR__ . '/../includes/header.php';
             <tr>
                 <td><?= e($alert['title']) ?></td>
                 <td><?= e($alert['level']) ?></td>
-                <td><?= e($alert['body']) ?></td>
+                <?php if ($hasAlertSource): ?>
+                    <td><?= e($alert['source'] ?? 'system') ?></td>
+                <?php endif; ?>
+                <?php if ($hasAlertStatus): ?>
+                    <td><span class="badge <?= e($alert['status'] ?? 'unread') ?>"><?= e($alert['status'] ?? 'unread') ?></span></td>
+                    <td>
+                        <?php if (($alert['source'] ?? '') === 'reported'): ?>
+                            <form method="post" action="<?= e(base_url('actions/alerts.php')) ?>" style="display:flex; gap:8px;">
+                                <input type="hidden" name="action" value="update_alert_status">
+                                <input type="hidden" name="alert_id" value="<?= e((string)$alert['id']) ?>">
+                                <select name="status">
+                                    <option value="unread" <?= ($alert['status'] ?? '') === 'unread' ? 'selected' : '' ?>>unread</option>
+                                    <option value="reviewed" <?= ($alert['status'] ?? '') === 'reviewed' ? 'selected' : '' ?>>reviewed</option>
+                                    <option value="resolved" <?= ($alert['status'] ?? '') === 'resolved' ? 'selected' : '' ?>>resolved</option>
+                                </select>
+                                <button type="submit">Save</button>
+                            </form>
+                        <?php else: ?>
+                            -
+                        <?php endif; ?>
+                    </td>
+                <?php endif; ?>
+                <td><?= nl2br(e($alert['body'])) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
@@ -152,7 +184,7 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="card">
     <h3>Block Suspicious Contact</h3>
-    <form method="post" action="/php/public/actions/admin.php">
+    <form method="post" action="<?= e(base_url('actions/admin.php')) ?>">
         <input type="hidden" name="action" value="block_contact">
         <div class="form-group">
             <label>Email or Phone</label>

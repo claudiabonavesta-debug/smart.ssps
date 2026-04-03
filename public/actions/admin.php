@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('/php/public/admin.php');
+    redirect(base_url('admin.php'));
 }
 
 $action = $_POST['action'] ?? '';
@@ -24,8 +24,13 @@ if ($action === 'add_alert') {
     $body = trim($_POST['body'] ?? '');
     $level = $_POST['level'] ?? 'suspicious';
     if ($title && $body) {
-        $stmt = $db->prepare('INSERT INTO alerts (title, body, level) VALUES (?, ?, ?)');
-        $stmt->execute([$title, $body, $level]);
+        if (column_exists($db, 'alerts', 'source') && column_exists($db, 'alerts', 'status')) {
+            $stmt = $db->prepare('INSERT INTO alerts (title, body, level, source, status) VALUES (?, ?, ?, ?, ?)');
+            $stmt->execute([$title, $body, $level, 'system', 'unread']);
+        } else {
+            $stmt = $db->prepare('INSERT INTO alerts (title, body, level) VALUES (?, ?, ?)');
+            $stmt->execute([$title, $body, $level]);
+        }
         set_flash('success', 'Alert published.');
     }
 }
@@ -50,4 +55,4 @@ if ($action === 'block_contact') {
     }
 }
 
-redirect('/php/public/admin.php');
+redirect(base_url('admin.php'));

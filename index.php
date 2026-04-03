@@ -1,3 +1,3 @@
-﻿<?php
-header('Location: /php/public/index.php');
-exit;
+<?php
+require __DIR__ . '/public/index.php';
+?>

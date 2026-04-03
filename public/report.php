@@ -6,7 +6,7 @@ include __DIR__ . '/../includes/header.php';
 ?>
 <div class="card">
     <h3>Report a Scam</h3>
-    <form method="post" action="/php/public/actions/report.php">
+    <form method="post" action="<?= e(base_url('actions/report.php')) ?>">
         <div class="form-group">
             <label>Type</label>
             <select name="type">

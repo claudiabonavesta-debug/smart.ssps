@@ -5,14 +5,14 @@ include __DIR__ . '/../includes/header.php';
 ?>
 <div class="card">
     <h3>Login</h3>
-    <form method="post" action="/php/public/actions/login.php">
+    <form method="post" action="<?= e(base_url('actions/login.php')) ?>" autocomplete="off">
         <div class="form-group">
             <label>Email</label>
-            <input type="email" name="email" required>
+            <input type="email" name="email" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
         </div>
         <div class="form-group">
             <label>Password</label>
-            <input type="password" name="password" required>
+            <input type="password" name="password" required autocomplete="new-password">
         </div>
         <button type="submit">Login</button>
     </form>

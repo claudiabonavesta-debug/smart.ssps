@@ -5,7 +5,7 @@ include __DIR__ . '/../includes/header.php';
 ?>
 <div class="card">
     <h3>Sign Up</h3>
-    <form method="post" action="/php/public/actions/signup.php">
+    <form method="post" action="<?= e(base_url('actions/signup.php')) ?>">
         <div class="form-group">
             <label>Full Name</label>
             <input type="text" name="name" required>

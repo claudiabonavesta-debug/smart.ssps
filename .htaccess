@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# Block direct access to sensitive folders
+RewriteRule ^(app|includes|config|db|scripts)/ - [F,L]
+
+# Route requests to /public
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ /public/$1 [L]
